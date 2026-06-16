@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ажилд орохыг хүсэгчийн бүртгэл</title>
+    <style>
+        /* --- Цахим хуудасны үндсэн тохиргоо --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            color: #fff;
+        }
+
+        /* --- Glassmorphic Формын контейнер --- */
+        .container {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #b0bec5;
+            margin-bottom: 35px;
+        }
+
+        /* --- Гурван баганатай ба Сүлжээний бүтэц --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+            letter-spacing: 0.3px;
+        }
+
+        /* --- Оролтын талбаруудын дизайн --- */
+        input[type="text"],
+        input[type="number"],
+        input[type="tel"],
+        input[type="email"],
+        select,
+        textarea {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #fff;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+            width: 100%;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 12px rgba(79, 195, 247, 0.3);
+        }
+
+        /* Нас болон Хүйс зэрэг богино талбаруудыг зэрэгцүүлэх */
+        .flex-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* --- Сонголтын цэс (Select) --- */
+        select option {
+            background: #203a43;
+            color: #fff;
+        }
+
+        /* --- Бусад ур чадвар: 2 баганатай modern сонголт --- */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.06);
+            transition: all 0.25s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .skill-item:hover {
+            border-color: rgba(79, 195, 247, 0.55);
+            background: rgba(79, 195, 247, 0.12);
+            transform: translateY(-1px);
+        }
+
+        .skill-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #4fc3f7;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .skill-text {
+            font-size: 14px;
+            color: #e6f3f8;
+            line-height: 1.25;
+        }
+
+        .skill-item.selected {
+            border-color: rgba(79, 195, 247, 0.75);
+            background: rgba(79, 195, 247, 0.2);
+            box-shadow: inset 0 0 0 1px rgba(79, 195, 247, 0.25);
+        }
+
+        .skills-helper {
+            margin-top: 8px;
+            color: #b0bec5;
+            font-size: 12px;
+        }
+
+        /* --- Цээж зураг оруулах хэсэг --- */
+        .photo-upload-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+            padding: 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .photo-preview-column {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            margin-top: 17px;
+        }
+
+        .photo-preview {
+            width: 120px;
+            height: 160px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.09);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-preview span {
+            font-size: 11px;
+            color: #b0bec5;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .file-btn-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 120px;
+        }
+
+        .photo-contact-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .identity-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .age-weight-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 2.1fr;
+            gap: 10px;
+            width: auto;
+            align-self: stretch;
+            flex: 1 1 0;
+        }
+
+        .contact-grid input[type="tel"],
+        .contact-grid input[type="email"] {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 44px;
+            font-size: 14px;
+            border-radius: 10px;
+        }
+
+        .contact-flex {
+            display: flex;
+            gap: 10px;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .start-date-box {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            max-width: none;
+            flex: 1 1 0;
+        }
+
+        .start-date-box label {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+
+        .start-date-box input[type="date"] {
+            min-height: 44px;
+            height: 44px;
+            border-radius: 10px;
+        }
+
+
+        .file-custom-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 8px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .file-custom-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        #photo-input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* --- Илгээх товчлуур --- */
+        .submit-btn {
+            background: linear-gradient(90deg, #4fc3f7, #00b0ff);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 176, 255, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 176, 255, 0.5);
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* --- Responsive зохицуулалт (Гар утас) --- */
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            .container {
+                padding: 25px 15px;
+            }
+            .flex-row {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-upload-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .photo-preview-column,
+            .file-btn-wrapper {
+                width: 100%;
+                max-width: 180px;
+                margin: 0 auto;
+            }
+
+            .photo-preview {
+                align-self: center;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-flex {
+                flex-direction: column;
+            }
+
+            .start-date-box {
+                grid-template-columns: 1fr;
+            }
+
+            .identity-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .age-weight-row {
+                grid-template-columns: 1fr;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>АЖИЛД ОРОХЫГ ХҮСЭГЧИЙН БҮРТГЭЛ</h2>
+    <p class="subtitle">Та доорх анкетыг үнэн зөв, бүрэн гүйцэд бөглөнө үү.</p>
+
+    <form id="registrationForm" onsubmit="handleSubmit(event)">
+        <div class="form-grid">
+
+            <div class="input-group full-width">
+                <label>Хувийн мэдээлэл ба цээж зураг</label>
+                <div class="photo-upload-container">
+                    <div class="photo-preview-column">
+                        <div class="photo-preview" id="photoPreview">
+                            <span>Зураггүй</span>
+                        </div>
+                        <div class="file-btn-wrapper">
+                            <button type="button" class="file-custom-btn">Зураг сонгох</button>
+                            <input type="file" id="photo-input" accept="image/*" onchange="previewImage(event)" required>
+                        </div>
+                    </div>
+                    <div class="photo-contact-side">
+                        <div class="identity-grid">
+                            <div>
+                                <label for="lastName">Овог</label>
+                                <input type="text" id="lastName" placeholder="Болдбаатар" required>
+                            </div>
+                            <div>
+                                <label for="firstName">Нэр</label>
+                                <input type="text" id="firstName" placeholder="Баасанжаргал" required>
+                            </div>
+                            <div>
+                                <label for="registerNo">Регистрийн дугаар</label>
+                                <input type="text" id="registerNo" placeholder=" УА99112233" maxlength="10" style="text-transform: uppercase;" required>
+                            </div>
+                            <div>
+                                <label for="gender">Хүйс</label>
+                                <select id="gender" required>
+                                    <option value="" disabled selected>Сонгох</option>
+                                    <option value="Эрэгтэй">Эрэгтэй</option>
+                                    <option value="Эмэгтэй">Эмэгтэй</option>
+                                </select>
+                            </div>
+                            <div class="age-weight-row">
+                                <div>
+                                    <label for="age">Нас</label>
+                                    <input type="number" id="age" min="16" max="100" placeholder="Нас" required>
+                                </div>
+                                <div>
+                                    <label for="weight">Жин</label>
+                                    <input type="number" id="weight" min="20" max="300" placeholder="Жин (кг)" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="height">Өндөр</label>
+                                <input type="number" id="height" min="80" max="300" step="0.1" placeholder="Өндөр (см)" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="education">Боловсрол</label>
+                <select id="education" required>
+                    <option value="" disabled selected>Боловсролын түвшин</option>
+                    <option value="Бүрэн дунд">Бүрэн дунд</option>
+                    <option value="Тусгай дунд">Тусгай дунд</option>
+                    <option value="Бакалавр">Бакалавр</option>
+                    <option value="Магистр">Магистр</option>
+                    <option value="Доктор">Доктор</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="profession">Мэргэжил</label>
+                <input type="text" id="profession" placeholder="Программист, Барилгачин" required>
+            </div>
+
+            <div class="input-group full-width">
+                <label for="location">Ажиллахыг хүсэж буй салбар / Байршил</label>
+                <select id="location" required>
+                    <option value="" disabled selected>Ажиллах байршлаа сонгоно уу</option>
+                    <option value="Улаанбаатар">Улаанбаатар (Төв оффис)</option>
+                    <option value="Эмээлт">Эмээлт</option>
+                    <option value="Толгойт">Толгойт</option>
+                    <option value="Амгалан">Амгалан</option>
+                    <option value="Хонхор">Хонхор</option>
+                    <option value="Баян">Баян</option>
+                    <option value="Мааньт">Мааньт</option>
+                    <option value="Багахангай">Багахангай</option>
+                    <option value="Булагтай">Булагтай</option>
+                    <option value="Багануур">Багануур</option>
+                </select>
+            </div>
+
+            <div class="input-group full-width">
+                <label for="talent">Ажлын туршлага</label>
+                <textarea id="talent" placeholder="Өмнө ажиллаж байсан газар, албан тушаал, ажилласан хугацаа..."></textarea>
+            </div>
+
+            <div class="input-group full-width">
+                <label for="otherSkills">Бусад ур чадвар</label>
+                <div id="otherSkills" class="skills-grid">
+                    <label class="skill-item"><input type="checkbox" value="Харилцааны ур чадвар"><span class="skill-text">Илтгэх ур чадвар</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Багийн ажиллагаа"><span class="skill-text">Гагнуур хийх</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Манлайлал"><span class="skill-text">Программист</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Компьютерийн ур чадвар"><span class="skill-text">Тусгай тээврийн хэрсэгсэл жолоодох</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Гадаад хэл"><span class="skill-text">Гадаад хэл</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Тоног төхөөрөмж ажиллуулах"><span class="skill-text">Тогооч</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Асуудал шийдвэрлэх"><span class="skill-text">Инфлүүсэр</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Цагийн менежмент"><span class="skill-text">Цагийн менежмент</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Шийдвэр гаргалт"><span class="skill-text">Дуучин</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Илтгэх ур чадвар"><span class="skill-text">Бүжигчин</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Хэлэлцээр хийх"><span class="skill-text">Жүжигчин</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Төлөвлөлт"><span class="skill-text">Машины засварчин</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Шинийг санаачлах"><span class="skill-text">Шинэ бүтээл ашигтай загвар</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Мэдээлэл боловсруулах"><span class="skill-text">Цахилгаанчин</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Баримт бичиг боловсруулах"><span class="skill-text">Баримт бичиг боловсруулах</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Сургалт зохион байгуулах"><span class="skill-text">Сургалт зохион байгуулах</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Үйлчилгээний соёл"><span class="skill-text">Бөх барилдах</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Хариуцлага"><span class="skill-text">Ai ашиглах</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Дасан зохицох чадвар"><span class="skill-text">Дасан зохицох чадвар</span></label>
+                    <label class="skill-item"><input type="checkbox" value="Техникийн сэтгэлгээ"><span class="skill-text">Техникийн зураг зурах</span></label>
+                </div>
+                <small class="skills-helper">Нийт 20 ур чадвараас 5 хүртэлхийг сонгоно уу.</small>
+            </div>
+
+            <div class="input-group full-width">
+                <label for="experience">Нэмэлт мэдээлэл</label>
+                <textarea id="experience" placeholder="Өөрийн талаархи нэмэлт мэдээлэлээ бичнэ үү..." required></textarea>
+            </div>
+
+            <div class="input-group full-width">
+                <label for="family">Гэр бүлийн байдал</label>
+                <textarea id="family" placeholder="Ам бүл, гэр бүлийн гишүүдийн талаархи товчхон мэдээлэл бичнэ үү..." required></textarea>
+            </div>
+
+            <div class="input-group full-width">
+                <label for="extraInfo">Манай байгууллагаас асууж тодруулах зүйл </label>
+                <textarea id="extraInfo" placeholder="Мэдэхийг хүссэн зүйлээ энд асуулт хэлбэрээр бичнэ үү..."></textarea>
+            </div>
+
+            <div class="input-group full-width">
+                <label>Холбоо барих мэдээлэл</label>
+                <div class="contact-flex">
+                    <div class="contact-grid">
+                        <input type="tel" id="phone" placeholder="89669234" required>
+                        <input type="email" id="email" placeholder="Мэйл хаяг (ж: name@mail.com)" required>
+                    </div>
+                    <div class="start-date-box">
+                        <label for="startDate">Ажиллаж эхлэх боломжит хугацаа</label>
+                        <input type="date" id="startDate">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn full-width">БҮРТГҮҮЛЭХ ХҮСЭЛТ ИЛГЭЭХ</button>
+
+        </div>
+    </form>
+</div>
+
+<script>
+    let previousOtherSkills = [];
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAV_2xDI2NJfUegohORyJG8gnl0jASOZu2Ti6GeKch1Mlb8czam7sYbo0y6S86GhWw/exec';
+
+    // Зургийг урьдчилан харах функц
+    function previewImage(event) {
+        const file = event.target.files[0];
+        const previewContainer = document.getElementById('photoPreview');
+        
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewContainer.innerHTML = `<img src="${e.target.result}" alt="Цээж зураг">`;
+            }
+            reader.readAsDataURL(file);
+        } else {
+            previewContainer.innerHTML = `<span>Зураггүй</span>`;
+        }
+    }
+
+    function getSelectedOtherSkills() {
+        const selected = document.querySelectorAll('#otherSkills input[type="checkbox"]:checked');
+        return Array.from(selected).map(item => item.value);
+    }
+
+    function initializeOtherSkillsLimit() {
+        const otherSkills = document.getElementById('otherSkills');
+        const checkboxes = Array.from(otherSkills.querySelectorAll('input[type="checkbox"]'));
+        previousOtherSkills = getSelectedOtherSkills();
+
+        function syncSelectedStyles() {
+            checkboxes.forEach(chk => {
+                const card = chk.closest('.skill-item');
+                if (card) card.classList.toggle('selected', chk.checked);
+            });
+        }
+
+        syncSelectedStyles();
+
+        checkboxes.forEach(chk => {
+            chk.addEventListener('change', () => {
+                const selected = getSelectedOtherSkills();
+                if (selected.length > 5) {
+                    checkboxes.forEach(item => {
+                        item.checked = previousOtherSkills.includes(item.value);
+                    });
+                    syncSelectedStyles();
+                    alert('Та хамгийн ихдээ 5 ур чадвар сонгож болно.');
+                    return;
+                }
+                previousOtherSkills = selected;
+                syncSelectedStyles();
+            });
+        });
+    }
+
+    function resetOtherSkillsSelection() {
+        document.querySelectorAll('#otherSkills input[type="checkbox"]').forEach(chk => {
+            chk.checked = false;
+            const card = chk.closest('.skill-item');
+            if (card) card.classList.remove('selected');
+        });
+        previousOtherSkills = [];
+    }
+
+    function fileToDataURL(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('Зургийн файлыг уншихад алдаа гарлаа.'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Форм илгээх үед ажиллах функц
+    async function handleSubmit(event) {
+        event.preventDefault(); // Хуудас дахин ачаалагдахаас сэргийлнэ
+        const submitBtn = document.querySelector('.submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'ИЛГЭЭЖ БАЙНА...';
+
+        const photoInput = document.getElementById('photo-input');
+        const photoFile = photoInput.files[0];
+
+        if (!photoFile) {
+            alert('Цээж зургаа сонгоно уу.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'БҮРТГҮҮЛЭХ ХҮСЭЛТ ИЛГЭЭХ';
+            return;
+        }
+
+        // Google Apps Script-ийн квот/хязгаарт багтаахын тулд хэмжээ шалгана.
+        if (photoFile.size > 4 * 1024 * 1024) {
+            alert('Зургийн хэмжээ 4MB-ээс их байна. Илүү жижиг файл сонгоно уу.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'БҮРТГҮҮЛЭХ ХҮСЭЛТ ИЛГЭЭХ';
+            return;
+        }
+
+        let photoDataUrl = '';
+
+        try {
+            photoDataUrl = await fileToDataURL(photoFile);
+        } catch (readError) {
+            console.error(readError);
+            alert('Зургийг боловсруулах үед алдаа гарлаа. Өөр зураг сонгоод дахин оролдоно уу.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'БҮРТГҮҮЛЭХ ХҮСЭЛТ ИЛГЭЭХ';
+            return;
+        }
+        
+        // Бүх утгуудыг объект болгож авах (Цаашид backend-рүү эсвэл Google Sheets рүү илгээхэд бэлэн)
+        const applicantData = {
+            submittedAt: new Date().toISOString(),
+            lastName: document.getElementById('lastName').value,
+            firstName: document.getElementById('firstName').value,
+            registerNo: document.getElementById('registerNo').value.toUpperCase(),
+            age: document.getElementById('age').value,
+            gender: document.getElementById('gender').value,
+            weight: document.getElementById('weight').value,
+            height: document.getElementById('height').value,
+            education: document.getElementById('education').value,
+            profession: document.getElementById('profession').value,
+            location: document.getElementById('location').value,
+            phone: document.getElementById('phone').value,
+            email: document.getElementById('email').value,
+            startDate: document.getElementById('startDate').value,
+            talent: document.getElementById('talent').value,
+            otherSkills: getSelectedOtherSkills(),
+            experience: document.getElementById('experience').value,
+            family: document.getElementById('family').value,
+            extraInfo: document.getElementById('extraInfo').value,
+            photoName: photoFile.name,
+            photoType: photoFile.type,
+            photoSize: photoFile.size,
+            photoDataUrl
+        };
+
+        try {
+            await fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(applicantData)
+            });
+
+            alert(`Баяр хүргэе, ${applicantData.firstName}! Таны ажилд орох хүсэлтийг амжилттай хүлээн авлаа.`);
+            document.getElementById('registrationForm').reset();
+            document.getElementById('photoPreview').innerHTML = `<span>Зураггүй</span>`;
+            resetOtherSkillsSelection();
+        } catch (error) {
+            console.error('Илгээхэд алдаа гарлаа:', error);
+            alert('Илгээх үед алдаа гарлаа. Интернэт холболтоо шалгаад дахин оролдоно уу.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'БҮРТГҮҮЛЭХ ХҮСЭЛТ ИЛГЭЭХ';
+        }
+    }
+
+    initializeOtherSkillsLimit();
+</script>
+
+</body>
+</html>
